@@ -10,11 +10,6 @@ cd "$(dirname "$0")"
 
 [ "${HERDR_ENV:-}" = 1 ] || { echo "Run this from a pane inside Herdr."; exit 1; }
 
-# shortcut: Antigravity model slug not verified yet. Run `agy models`, then
-# launch with AGY_MODEL="<Gemini Flash name>" ./start-team.sh to pin it.
-# Left empty, agy starts on its default model; pick Gemini Flash with /model.
-AGY_MODEL="${AGY_MODEL:-}"
-
 ws=$(herdr workspace create --cwd "$PWD" --label meal-prep-co --focus)
 manager=$(jq -r '.result.root_pane.pane_id' <<<"$ws")
 
@@ -32,10 +27,8 @@ herdr agent start nutritionist --kind claude --pane "$nutritionist" -- --model s
 herdr agent start chef         --kind claude --pane "$chef"         -- --model sonnet --effort medium
 herdr agent start qa           --kind claude --pane "$qa"           -- --model opus --effort high
 
-agy_args=()
-[ -n "$AGY_MODEL" ] && agy_args=(--model "$AGY_MODEL")
-# The odd expansion keeps macOS bash 3.2 happy with an empty array under set -u.
-herdr agent start shopper --kind agy --pane "$shopper" -- ${agy_args[@]+"${agy_args[@]}"}
+# Flash Lite: 500 free requests a day vs 20 for 3.8 Flash.
+herdr agent start shopper      --kind gemini --pane "$shopper"      -- -m gemini-3.5-flash-lite
 
 # Every agent learns its role from its own instruction file.
 for a in manager nutritionist chef shopper qa; do

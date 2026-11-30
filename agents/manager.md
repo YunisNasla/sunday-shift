@@ -18,7 +18,7 @@ The deliverables belong to the team: meals and macros are the Nutritionist's lan
 |---|---|---|
 | `nutritionist` | Picks the meals, sets portions and macros | `output/nutrition-plan.md` |
 | `chef` | Recipes and the Sunday prep schedule | `output/recipes.md`, `output/prep-schedule.md` |
-| `shopper` | Grocery list and prices (runs on Antigravity CLI with Gemini) | `output/grocery-list.md` |
+| `shopper` | Grocery list and prices (runs on Gemini CLI) | `output/grocery-list.md` |
 | `qa` | Scores everything against `checklist.md` | `reviews/round-N.md` |
 
 The chain always runs in this order: nutritionist, chef, shopper, qa.
