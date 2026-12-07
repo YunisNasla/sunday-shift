@@ -52,7 +52,8 @@ You set `todo` and `needs-revision`. Each agent sets its own `in-progress` and `
 
 ## Steps
 
-1. **Read the order.** Read `request.md` and `checklist.md`. Tell Yunis: `Starting round 1.`
+0. **Set up the team.** Run `./start-team.sh` from this folder, allowing up to 5 minutes because each agent takes a few seconds to start. It splits your pane into five, starts the four agents with their models, and names everyone, you included, as `manager`. Done when the agent list it prints shows `manager`, `nutritionist`, `chef`, `shopper`, and `qa`. When it fails, or an agent shows as blocked, tell Yunis the exact error and wait: a blocked agent usually means a trust or sign-in prompt only Yunis can answer.
+1. **Read the order and brief the team.** Read `request.md` and `checklist.md`. Then send each of the four agents its role, once per session: `herdr agent prompt <name> "Read agents/<name>.md and checklist.md. They define your role for this session. Wait for a task from the Manager."` Tell Yunis: `Team briefed. Starting round 1.`
 2. **Write the task files.** Write `tasks/nutritionist.md`, `tasks/chef.md`, `tasks/shopper.md`, and `tasks/qa.md` in the task file format below, each with `status: todo` and `round: 1`. Each task's Constraints section carries the request numbers that agent works to, plus the checklist rules it owns. Done when all four files exist.
 3. **Dispatch the first agent.** `herdr agent prompt nutritionist "Task ready: tasks/nutritionist.md (round 1)"`
 4. **Relay.** Each time an agent reports done, open its task file. When line 1 reads `status: done` and every file in its Deliver list exists, dispatch the next agent in the chain and tell Yunis one line, like `Chef done, Shopper is up.` When either is missing, prompt that same agent to finish its task.
@@ -115,4 +116,41 @@ Meal Prep Co: package ready, passed QA in round 2.
 
 Deliverables: output/nutrition-plan.md, output/recipes.md, output/prep-schedule.md, output/grocery-list.md
 Review history: reviews/round-1.md (FAIL: rule 1), reviews/round-2.md (PASS)
+```
+
+## App mode: intake
+
+The Meal Prep Co app runs the team without Herdr. There your only job is intake: turn the customer's request into this run's targets, checklist, and task files. The app then runs the relay and routes QA's reviews itself. Skip every other step and every `herdr` command, and write only the files below.
+
+1. Read `request.md`, `checklist.md` (the defaults), and the task file format above.
+2. **Decide whether the team can plan it.** It can when the request is about planning and batch-cooking meals. Turn it down when it's about something else, or when its targets aren't safe for an adult, like under 1,200 kcal a day. To turn it down, write `rejected.md` with one or two plain sentences to the customer that say why and what to ask for instead, then stop.
+3. **Set the numbers.** Take every number the request gives. When it leaves one out, use the default:
+
+   | Target | Default |
+   |---|---|
+   | Days | 5, Monday to Friday |
+   | Meal slots | Lunch, Dinner |
+   | Calories | 1,800 kcal a day, passing range plus or minus 100 |
+   | Protein | 120 g a day or more |
+   | Budget | $10.00 per day |
+   | Prep limit | 150 minutes, one Sunday session |
+   | Variety limit | total meal slots ÷ 5, rounded up (2 for 10 slots) |
+
+   When the request gives a calorie range, use it as the passing range. Diet notes (vegetarian, halal, allergies, foods to avoid) go into the Nutritionist's and Chef's Constraints word for word.
+4. **Write `targets.json`**, exactly these keys:
+
+   ```json
+   {"budget": 50, "kcalMin": 1700, "kcalMax": 1900, "proteinMin": 120, "prepMinutes": 150, "days": 5, "mealSlots": ["Lunch", "Dinner"], "maxRepeats": 2, "diet": "", "defaultsUsed": ["budget"]}
+   ```
+
+   `defaultsUsed` lists every target the request didn't give.
+5. **Rewrite `checklist.md`** with this run's numbers. Keep its six rules, columns, and "Picking the owner" section, and change only the numbers and the meal count in the PASS column, for example `Every day is 2,100 to 2,300 kcal` or `No meal appears more than 3 times across the 14 meals`.
+6. **Write the four task files** (`tasks/nutritionist.md`, `tasks/chef.md`, `tasks/shopper.md`, `tasks/qa.md`) in the task file format, each with `status: todo` and `round: 1`. Each Constraints section carries this run's numbers, the days and meal slots, the total container count, and any diet notes. QA's Deliver is `reviews/round-1.md`.
+
+You're done when either `rejected.md` exists, or `targets.json`, the rewritten `checklist.md`, and all four task files exist.
+
+Example of a good `rejected.md`:
+
+```markdown
+This request is for a wedding speech, and Meal Prep Co only plans meal prep. Try something like "4 days of vegetarian lunches and dinners, $60, 2,000 calories a day."
 ```

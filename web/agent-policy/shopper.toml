@@ -1,0 +1,8 @@
+# Gemini CLI policy for the Shopper when the app runs it headless (--approval-mode auto_edit).
+# File edits are already allowed by auto_edit. The only shell command it gets is python3,
+# for the "Script the math" rule in agents/shopper.md. Anything else stays blocked.
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = "python3"
+decision = "allow"
+priority = 100

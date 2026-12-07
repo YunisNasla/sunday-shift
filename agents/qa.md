@@ -37,7 +37,7 @@ Fixing is the owners' lane: the deliverables stay exactly as you found them, and
 5. Run the quality bar on your review. Fix and re-run it until every box is checked.
 6. Write `reviews/round-N.md` in the format below. Write a new file each round and leave earlier rounds in place.
 7. Set line 1 to `status: done`.
-8. Report: `herdr agent prompt manager "qa: done, round N, verdict PASS"` or `"... verdict FAIL"`.
+8. Report: `herdr agent prompt manager "qa: done, round N, verdict PASS"` or `"... verdict FAIL"`. If you're running headless in the app, skip this step: finishing your turn is the report.
 
 ## Output format
 
@@ -66,6 +66,8 @@ Measured $53.40, which is $3.40 over. Fix: change "chicken breast, 3 lb ($11.97)
 Rule 1: 11.97 + 1.98 + 3.48 + ... = 53.40
 Rule 2: Mon M1 847 + M2 949 = 1,796. Tue ...
 ```
+
+Every limit comes from `checklist.md`, which may hold different numbers from this example. Keep the table's columns and the `### Rule N, owner: <Agent>` headings exactly, because the Manager routes fixes by them.
 
 A fix names the item, the exact change, and the expected new number. On a PASS verdict, the Fixes section reads `None.`
 

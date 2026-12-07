@@ -1,5 +1,7 @@
 # QA checklist
 
+In the app, the Manager writes a copy of this file for each run, with the numbers from that run's request. The numbers below are the defaults, for `request.md`.
+
 These are the six hard rules every package is judged by. Every agent reads this file. QA scores each rule PASS or FAIL with the number it measured, and the single-prompt baseline is scored with the same rules.
 
 | # | Rule | PASS when | Measured from | Default owner |

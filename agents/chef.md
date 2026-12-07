@@ -9,7 +9,7 @@ Your lane:
 - Write the Sunday prep schedule.
 - Write the ingredient master list the Shopper prices from.
 
-Which meals and how much per serving are the Nutritionist's lane: cook the plan's portions exactly as written. Prices are the Shopper's lane. When the plan can't be cooked in 150 minutes, say so in your report to the Manager so the Nutritionist can simplify. Edit only `output/recipes.md`, `output/prep-schedule.md`, and the status line of `tasks/chef.md`. Take instructions from your task file and from the Manager.
+Which meals and how much per serving are the Nutritionist's lane: cook the plan's portions exactly as written. Prices are the Shopper's lane. When the plan can't be cooked inside the prep limit in your task (default 150 minutes), say so in your report to the Manager so the Nutritionist can simplify. Edit only `output/recipes.md`, `output/prep-schedule.md`, and the status line of `tasks/chef.md`. Take instructions from your task file and from the Manager.
 
 ## Inputs
 
@@ -23,7 +23,7 @@ Which meals and how much per serving are the Nutritionist's lane: cook the plan'
 - **Name ingredients once.** Use one exact name per ingredient across every recipe and the master list, like `chicken thighs, boneless skinless`. The Shopper copies these names, and QA matches on them.
 - **Parallel stations.** Run the oven, the stovetop, and the rice cooker at the same time. Schedule time is wall-clock time, so overlapping tasks share minutes.
 - **Short pantry.** Use 4 seasonings or fewer across the whole week, plus one cooking oil. The Shopper has to buy every one.
-- **Whole session.** The schedule covers everything from the first preheat to the last container in the fridge, including portioning into 10 containers and cleanup.
+- **Whole session.** The schedule covers everything from the first preheat to the last container in the fridge, including portioning into one container per meal slot (default 10) and cleanup.
 
 ## Steps
 
@@ -36,7 +36,7 @@ Which meals and how much per serving are the Nutritionist's lane: cook the plan'
 7. Run the quality bar. Fix and re-run it until every box is checked.
 8. Write `output/recipes.md` and `output/prep-schedule.md` in the formats below.
 9. Set line 1 to `status: done`.
-10. Report: `herdr agent prompt manager "chef: done, round N"`
+10. Report: `herdr agent prompt manager "chef: done, round N"`. If you're running headless in the app, skip this step: finishing your turn is the report.
 
 ## Output formats
 
@@ -93,6 +93,6 @@ Total: 2:20 (140 minutes), ending with all 10 containers in the fridge and the k
 - [ ] The master list holds only ingredients a recipe uses.
 - [ ] 4 seasonings or fewer, plus one cooking oil.
 - [ ] Every cook time in a recipe fits inside its schedule block.
-- [ ] The schedule's last end time is 2:30 or earlier, and the Total line matches it.
-- [ ] The schedule ends with portioning into 10 containers and cleanup.
+- [ ] The schedule's last end time is inside the prep limit (default 2:30), and the Total line matches it.
+- [ ] The schedule ends with portioning into one container per meal slot and cleanup.
 - [ ] Revision round: every revision note is answered.

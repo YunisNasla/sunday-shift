@@ -47,7 +47,7 @@ When QA fails a rule, the Manager sets the owner's task to `needs-revision`, cop
 | Nutritionist | Claude Code | `sonnet` | `medium` | Calorie and protein math against clear targets |
 | Chef | Claude Code | `sonnet` | `medium` | Writing recipes and a schedule from a fixed plan |
 | Shopper | Gemini CLI | `gemini-3.5-flash-lite` | default | Simple list building with the math done by a script. On the free tier it allows 500 requests a day, while Gemini 3.8 Flash allows 20, and an agent uses several requests per round |
-| QA Reviewer | Claude Code | `opus` | `high` | QA is where mistakes get caught, so it gets the strongest model and the most thinking |
+| QA Reviewer | Claude Code | `haiku` | default | Checking six rules is arithmetic against a fixed checklist, so a fast, cheap model keeps each review round short |
 
 The Shopper runs on a different company's model (Google Gemini) to meet the two-tool requirement. All launch settings live in [`start-team.sh`](start-team.sh), so every run starts the same way.
 
@@ -57,29 +57,47 @@ Prerequisites: [Herdr](https://herdr.dev), Claude Code, Gemini CLI with a free A
 
 First time only: run `claude` and `gemini` once in this folder and accept the folder trust prompt in each.
 
-### Start the team by hand
+You open one pane. The Manager builds the rest of the team.
 
-The agent names matter. Handoffs use `herdr agent prompt <name>`, so the five agents must be named exactly `manager`, `nutritionist`, `chef`, `shopper`, and `qa`.
+1. **Open Herdr** with one pane in this folder.
+2. **Start the Manager:** `claude --model sonnet --effort medium`
+3. **Place the order.** Paste this into the Manager:
 
-1. **Open five panes** in one Herdr workspace, all in this folder, plus one spare shell pane.
-2. **Start each agent with its settings:**
+   ```
+   Read agents/manager.md and checklist.md. They define your role for this session. Then set up the team, brief everyone, and run the order in request.md.
+   ```
 
-   | Pane | Command |
-   |---|---|
-   | manager | `claude --model sonnet --effort medium` |
-   | nutritionist | `claude --model sonnet --effort medium` |
-   | chef | `claude --model sonnet --effort medium` |
-   | qa | `claude --model opus --effort high` |
-   | shopper | `gemini -m gemini-3.5-flash-lite` |
+4. **Watch.** The Manager runs `start-team.sh`, which splits its pane into five, starts each agent with its model, and names them `manager`, `nutritionist`, `chef`, `shopper`, and `qa`. Handoffs depend on those exact names. Then the Manager briefs each agent, writes the task files, and starts the chain, posting one line per handoff and a final report when QA passes.
 
-3. **Name each agent.** In the spare shell pane, run `herdr agent list` to get each agent's pane ID, then name it, for example `herdr agent rename w1:p2 chef`.
-4. **Give each agent its role.** Type into each one: `Read agents/<role>.md and checklist.md. They define your role for this session. Reply "<role> ready" and wait.`
-5. **Place the order.** In the Manager pane, type `New order: request.md`. From here on, talk only to the Manager.
-6. Watch the chain run. The Manager posts one line per handoff and a final report when QA passes.
+From here on, talk only to the Manager. You'll still approve permission prompts in the other panes when they pop up.
 
-### Or start it with the script
+| Agent | Launch command (set in `start-team.sh`) |
+|---|---|
+| manager | `claude --model sonnet --effort medium` (you start this one) |
+| nutritionist | `claude --model sonnet --effort medium` |
+| chef | `claude --model sonnet --effort medium` |
+| qa | `claude --model haiku` |
+| shopper | `gemini -m gemini-3.5-flash-lite` |
 
-In a shell pane inside Herdr, run `./start-team.sh`. It does steps 1 to 4 for you: it creates the `meal-prep-co` workspace, starts and names all five agents, and has each one read its instruction file. Then do step 5.
+## The app: Sunday Shift
+
+`web/` is a Next.js app that runs the same team without Herdr. You type a meal prep request, and the app runs each agent headless (`claude -p` for the Manager, Nutritionist, Chef and QA, `gemini -p` for the Shopper, with the models from the table above). It shows the relay live as a departures board, then shows the finished plan: the week, the Sunday prep timeline, recipes, and a shopping list you can check off.
+
+```
+cd web
+npm install
+npm run dev          # real agents, http://127.0.0.1:3000
+npm run dev:fake     # fake agents, no tokens: round 1 fails, round 2 passes
+npm test             # parsers, review routing, and the whole relay with fake agents
+```
+
+Prerequisites: `claude` and `gemini` installed and signed in. A real run takes roughly 15 to 45 minutes and uses your Claude and Gemini usage. Only one run goes at a time.
+
+How it maps to the team:
+- **Intake:** the Manager agent reads the request and follows "App mode: intake" in `agents/manager.md`. It writes this run's `checklist.md` with the request's numbers (defaults fill any gaps), plus `targets.json` and the four task files. If the request isn't meal prep, it writes `rejected.md` instead.
+- **Relay and review routing:** the app does the Manager's steps 3 to 6 in code (`web/lib/pipeline.ts`, `web/lib/review.ts`). It runs the chain, checks each task's status and Deliver files, parses QA's review, and sends failures back to their owners with the fix copied word for word, up to round 3.
+- **Each run** gets its own folder in `runs/<id>/` (gitignored), with a snapshot of `agents/` and `checklist.md`, its own `tasks/`, `output/` and `reviews/`, plus `run.json` (state) and `events.jsonl` (the activity feed).
+- **Permissions:** Claude agents may edit files and run only `python3`. The Shopper runs with Gemini's `auto_edit` mode plus `web/agent-policy/shopper.toml`, which also allows only `python3`. The server listens on 127.0.0.1 only.
 
 ## Prompt engineering techniques
 
@@ -105,9 +123,11 @@ TBD after the real run. See [`comparison.md`](comparison.md) for the team vs bas
 request.md       the customer request
 checklist.md     the six hard rules and who owns each
 agents/          one instruction file per role
-start-team.sh    launches the Herdr workspace and all five agents
+start-team.sh    run by the Manager: opens, starts, and names the four worker agents
 tasks/           written by the Manager, status updated by agents
-output/          the final deliverables
+output/          the final deliverables (Herdr runs)
+web/             the Sunday Shift app (Next.js)
+runs/            one folder per app run (gitignored)
 reviews/         QA feedback, one file per round
 baseline/        the single-prompt prompt and result
 comparison.md    team vs baseline scorecard and write-up
